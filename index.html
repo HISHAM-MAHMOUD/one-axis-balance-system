@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One-Axis Balance System Using Arduino — Hesham Mahmoud Abdelrahman</title>
+<meta name="description" content="A small cart balanced on a pivoted wooden board: Arduino Nano, HC-SR04 ultrasonic sensor and an MG996R servo running a PID loop every 40 ms.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7f6f3;
+    --surface:#ffffff;
+    --ink:#15181b;
+    --ink-soft:#4b5259;
+    --ink-faint:#7a828a;
+    --line:#e2ded6;
+    --accent:#0f6b5c;
+    --accent-soft:#e6f0ed;
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --arabic:'Noto Naskh Arabic','Segoe UI',Tahoma,'Geeza Pro',serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--sans);font-size:17px;line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+  a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(15,107,92,.28)}
+  a:hover{border-bottom-color:var(--accent)}
+  img{max-width:100%;height:auto;display:block}
+
+  header.top{padding:64px 0 0}
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-faint);margin:0 0 18px
+  }
+  h1{
+    font-size:clamp(30px,5.4vw,46px);line-height:1.12;letter-spacing:-.022em;
+    font-weight:600;margin:0 0 18px;max-width:20ch
+  }
+  .lede{font-size:19px;color:var(--ink-soft);margin:0 0 26px;max-width:62ch}
+  .who{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 34px;padding:0;list-style:none}
+  .who li{
+    font-size:13px;font-family:var(--mono);color:var(--ink-soft);
+    background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px
+  }
+
+  figure{margin:0}
+  figure.hero img{border-radius:6px;border:1px solid var(--line);width:100%}
+  figcaption{font-size:13px;color:var(--ink-faint);margin-top:10px}
+
+  section{padding:56px 0 0}
+  h2{
+    font-size:13px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-faint);font-weight:400;margin:0 0 22px;
+    padding-bottom:12px;border-bottom:1px solid var(--line)
+  }
+  h3{font-size:18px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em}
+  p{margin:0 0 16px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  @media(max-width:700px){.cols{grid-template-columns:1fr}}
+
+  .about-ar{
+    direction:rtl;text-align:right;font-family:var(--arabic);
+    background:var(--surface);border:1px solid var(--line);border-radius:8px;
+    padding:30px 32px;font-size:20px;line-height:2
+  }
+  .about-ar p{margin:0 0 18px}
+  .about-ar p:first-child{font-size:23px;font-weight:600;line-height:1.7;margin-bottom:22px}
+  .about-ar p:last-child{margin-bottom:0;color:var(--ink-soft);font-size:18px;padding-top:16px;border-top:1px solid var(--line)}
+
+  .specs{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 0 26px
+  }
+  @media(max-width:700px){.specs{grid-template-columns:1fr}}
+  .specs div{background:var(--surface);padding:16px 18px}
+  .specs dt{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 6px}
+  .specs dd{margin:0;font-size:16px}
+
+  .steps{list-style:none;margin:0;padding:0;counter-reset:s}
+  .steps li{
+    counter-increment:s;position:relative;padding:0 0 20px 44px;
+    border-left:1px solid var(--line);margin-left:12px
+  }
+  .steps li:last-child{border-left-color:transparent;padding-bottom:0}
+  .steps li::before{
+    content:counter(s);position:absolute;left:-12px;top:0;
+    width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;
+    font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center
+  }
+  .steps strong{font-weight:600}
+
+  pre{
+    background:#12181c;color:#dfe6e3;border-radius:8px;padding:20px 22px;overflow-x:auto;
+    font-family:var(--mono);font-size:13px;line-height:1.75;margin:0 0 16px
+  }
+  pre .c{color:#7d8f92}
+  pre .k{color:#8fd6b4}
+  code.inline{font-family:var(--mono);font-size:.92em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+
+  .photos{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:700px){.photos{grid-template-columns:1fr}}
+  .photos img{border-radius:6px;border:1px solid var(--line)}
+  .photos figure{margin:0}
+
+  .note{
+    background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:0 8px 8px 0;padding:20px 24px;font-size:15px;color:var(--ink-soft)
+  }
+  .note strong{color:var(--ink)}
+
+  footer{
+    margin-top:64px;border-top:1px solid var(--line);padding:28px 0 60px;
+    font-size:14px;color:var(--ink-faint)
+  }
+  footer p{margin:0 0 6px}
+  .links{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px}
+  .links a{font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="top">
+    <p class="eyebrow">MIM211 · Measurements &amp; Instrumentation · Fall 2026</p>
+    <h1>One-Axis Balance System Using Arduino</h1>
+    <p class="lede">A small cart on a 38 cm wooden board, pivoted at its centre. A servo tilts the board, an ultrasonic sensor measures where the cart is, and an Arduino Nano runs a PID loop 25 times a second to bring it back and hold it there.</p>
+    <ul class="who">
+      <li>Hesham Mahmoud Abdelrahman</li>
+      <li>Built with a teammate</li>
+      <li>Nahda University, Beni Suef</li>
+    </ul>
+  </header>
+
+  <figure class="hero">
+    <img src="images/hero.jpg" alt="The balance rig: a wooden board on a pivot with a green toy car on it, servo and breadboard on the cardboard base" width="1600" height="1205">
+    <figcaption>The build: wooden board on a metal pivot, MG996R servo at the base, HC-SR04 at the far end, Nano and pot on the breadboard.</figcaption>
+  </figure>
+
+  <section>
+    <h2>About</h2>
+    <div class="about-ar" lang="ar" dir="rtl">
+      <p>بابني أنظمة بتتحرك وتصحح نفسها.</p>
+      <p>طالب هندسة ميكاترونكس في سنة تانية بجامعة النهضة.</p>
+      <p>آخر مشروع: لوح محور في نصه، وعربية صغيرة المفروض تفضل واقفة في مكانها عليه. حساس فوق بيقيس بعدها، و Arduino Nano بيشغّل PID كل 40 مللي ثانية، وسيرفو بيميل اللوح لحد ما ترجع لمكانها.</p>
+      <p>أول ما شغّلته كان بيرجف حوالين النقطة ومش بيثبت. المشكلة مكانتش في معادلات التحكم، كانت في القراءات نفسها: الحساس والبوت بيقروا أرقام مختلفة كل مرة لنفس الوضع. لما فلترتهم قبل ما يدخلوا الكنترولر، ثبت.</p>
+      <p>ده اللي فهمني إن أكبر شغل في الأنظمة دي مش الكود، دي إنك تخلي الحساس يقول الحقيقة.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>The build</h2>
+    <dl class="specs">
+      <div><dt>Controller</dt><dd>Arduino Nano</dd></div>
+      <div><dt>Sensor</dt><dd>HC-SR04 ultrasonic</dd></div>
+      <div><dt>Actuator</dt><dd>MG996R servo, metal gear, D9</dd></div>
+      <div><dt>Setpoints</dt><dd>16 / 22 / 35.5 cm (±2 / ±1 / ±2 cm)</dd></div>
+      <div><dt>Loop</dt><dd>40 ms PID</dd></div>
+      <div><dt>Gains</dt><dd>Kp 5.5 · Ki 1.8 · Kd 2.4</dd></div>
+      <div><dt>Board</dt><dd>38 cm wooden beam, centre pivot</dd></div>
+      <div><dt>Input</dt><dd>10 kΩ pot on A0 selects the level</dd></div>
+    </dl>
+    <p>The setpoint is chosen with the pot: three levels with a tolerance band around each. The servo drives the board through a linkage arm offset from the pivot, so a small servo rotation becomes a controlled tilt. Everything runs from a 5 V power bank on the breadboard rails; the Nano carries signals only.</p>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li>
+        <h3>Measure, then trust the measurement</h3>
+        <p>Each HC-SR04 reading is range-checked (2–38 cm), three readings are taken and the median is kept, and that value is averaged with the previous estimate. A single bad echo never reaches the controller.</p>
+      </li>
+      <li>
+        <h3>Pick the setpoint</h3>
+        <p>The pot is read every loop and mapped to one of three levels, with gaps between the level boundaries so the setpoint does not flicker on a threshold. Changing level resets the integral term.</p>
+      </li>
+      <li>
+        <h3>Run the PID</h3>
+        <p>Error is setpoint minus position, forced to zero inside the tolerance band. P and I act on the error; D acts on the measurement, not the error, and is filtered. The output is a commanded tilt in radians, converted to a servo angle around 90°.</p>
+      </li>
+      <li>
+        <h3>Stay out of trouble</h3>
+        <p>The servo command is limited to a dynamic range. If the cart is stuck outside the band, the limit on the side it needs to move towards opens a degree per second until it moves; near the sensor a brake floor stops it being thrown into the sensor.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Code</h2>
+<pre><span class="c">// the control law, once per 40 ms</span>
+error = setpoint - y;              <span class="c">// 0 inside tolerance</span>
+P = Kp * error;
+I = constrain(I_prec + dt * Ki * error, -0.3, 0.3);
+D = 0.45 * (Kd / dt) * (y_prec - y) + 0.55 * D_prec;
+U = P + I + D;                     <span class="c">// radians of board tilt</span>
+
+servoTarget = 90.0 + U * 180.0 / M_PI;
+servoTarget = constrain(servoTarget, currentMinServo, currentMaxServo);
+move_servo(servoTarget);</pre>
+    <p>Full sketch: <a href="code/one_axis_balance_system.ino">code/one_axis_balance_system.ino</a> — open in the Arduino IDE, select Arduino Nano, upload. The serial monitor at 115200 baud prints setpoint, tolerance, position, error and servo angle every loop.</p>
+  </section>
+
+  <section>
+    <h2>Photos</h2>
+    <div class="photos">
+      <figure>
+        <img src="images/side-view.jpg" alt="Side view of the rig on the floor" width="1600" height="1205" loading="lazy">
+        <figcaption>Side view: board, cart, pivot and the sensor mount at the end.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/third-angle.jpg" alt="Third angle of the rig showing the servo and breadboard" width="1600" height="1205" loading="lazy">
+        <figcaption>Third angle: the servo, pot and Nano on the breadboard.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Simulation</h2>
+    <figure>
+      <img src="images/tinkercad-simulation.jpg" alt="Tinkercad wiring diagram of the circuit" width="1487" height="793" loading="lazy">
+      <figcaption>Circuit drawn in Tinkercad as a simulation.</figcaption>
+    </figure>
+    <div class="note" style="margin-top:20px">
+      <p style="margin:0"><strong>This diagram is a simulation, not a photo of the build.</strong> It shows an Arduino Uno because that is the board Tinkercad provides; the real rig uses an Arduino Nano. The pin assignments are the same: TRIG D11, ECHO D12, servo D9, pot A0.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>Hesham Mahmoud Abdelrahman</strong> — 2nd-year Mechatronics Engineering, Nahda University, Beni Suef, Egypt.</p>
+    <p>MIM211 Measurements and Instrumentation, Fall 2026. Built with a teammate.</p>
+    <div class="links">
+      <a href="https://github.com/HISHAM-MAHMOUD/one-axis-balance-system">Source code on GitHub</a>
+      <a href="code/one_axis_balance_system.ino">Arduino sketch</a>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

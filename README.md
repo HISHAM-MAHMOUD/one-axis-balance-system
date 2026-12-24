@@ -62,6 +62,13 @@ Gains used in the build: **Kp = 5.5, Ki = 1.8, Kd = 2.4**.
 
 [`cad/one-axis-balance-system.step`](cad/one-axis-balance-system.step) — the whole rig modelled in SolidWorks and exported as STEP (AP214), so the assembly opens in any CAD program. 611 KB.
 
+| | |
+| --- | --- |
+| ![Isometric view of the CAD model](images/cad-isometric.jpg) | ![Front view of the CAD model](images/cad-front.jpg) |
+| Isometric: the beam on its base plate | Front view |
+| ![Top view of the CAD model](images/cad-top.jpg) | ![Isometric view with the beam tilted](images/cad-iso-tilted.jpg) |
+| Top view | Isometric with the beam tilted |
+
 ## Code
 
 [`code/one_axis_balance_system.ino`](code/one_axis_balance_system.ino) — open it in the Arduino IDE, select **Arduino Nano**, and upload. The serial monitor (115200 baud) prints setpoint, tolerance, position, error and servo angle every loop.
@@ -97,7 +104,11 @@ The circuit diagram above was drawn in **Tinkercad** as a **simulation** for the
     ├── hero.jpg
     ├── side-view.jpg
     ├── third-angle.jpg
-    └── tinkercad-simulation.jpg
+    ├── tinkercad-simulation.jpg
+    ├── cad-isometric.jpg
+    ├── cad-front.jpg
+    ├── cad-top.jpg
+    └── cad-iso-tilted.jpg
 ```
 
 ## Credits

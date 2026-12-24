@@ -58,6 +58,10 @@ Gains used in the build: **Kp = 5.5, Ki = 1.8, Kd = 2.4**.
 | Servo signal | D9 (PWM) |
 | Potentiometer wiper | A0 |
 
+## CAD model
+
+[`cad/one-axis-balance-system.step`](cad/one-axis-balance-system.step) — the whole rig modelled in SolidWorks and exported as STEP (AP214), so the assembly opens in any CAD program. 611 KB.
+
 ## Code
 
 [`code/one_axis_balance_system.ino`](code/one_axis_balance_system.ino) — open it in the Arduino IDE, select **Arduino Nano**, and upload. The serial monitor (115200 baud) prints setpoint, tolerance, position, error and servo angle every loop.
@@ -85,6 +89,8 @@ The circuit diagram above was drawn in **Tinkercad** as a **simulation** for the
 .
 ├── index.html                          # project page (GitHub Pages)
 ├── README.md
+├── cad/
+│   └── one-axis-balance-system.step    # SolidWorks export (STEP AP214)
 ├── code/
 │   └── one_axis_balance_system.ino     # Arduino sketch
 └── images/
